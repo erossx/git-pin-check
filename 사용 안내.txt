@@ -1,0 +1,45 @@
+git-pin-check 사용 안내
+
+추천 용도
+소스 릴리스를 빌드하거나 배포하기 전에, 태그가 고정한 Git 서브모듈 커밋을
+공개 원격 저장소에서 익명으로 가져올 수 있는지 확인합니다.
+기본값은 중첩 서브모듈까지 검사하며, --direct는 직접 서브모듈만 검사합니다.
+코드의 안전성이나 빌드 성공을 보증하는 도구는 아닙니다.
+설치 (macOS / Linux)
+Python 3.9 이상과 Git이 필요합니다: python3 --version; git --version
+https://github.com/erossx/git-pin-check/releases/tag/v0.1.0 에서
+git-pin-check와 SHA256SUMS를 같은 폴더에 다운로드한 뒤 터미널에서 이동합니다.
+macOS: shasum -a 256 -c SHA256SUMS
+Linux: sha256sum -c SHA256SUMS
+체크섬 검증이 성공하면 다음을 실행합니다.
+  chmod +x git-pin-check
+  mkdir -p ~/.local/bin
+  cp git-pin-check ~/.local/bin/git-pin-check
+  export PATH="$HOME/.local/bin:$PATH"
+마지막 PATH 설정을 사용하는 셸의 ~/.zshrc 또는 ~/.bashrc에도 추가합니다.
+설치 확인: git-pin-check --version
+실행 예시
+정상 릴리스 태그: git-pin-check nanomsg/nng v1.7.3
+HTTPS 주소도 가능: git-pin-check https://github.com/nanomsg/nng.git v1.7.3
+중첩 검사 예시: git-pin-check ThrowTheSwitch/Ceedling v0.31.1
+직접 서브모듈만: git-pin-check nanomsg/nng v1.7.3 --direct
+JSON 결과 저장: git-pin-check nanomsg/nng v1.7.3 --json > report.json
+원격 Git 명령별 제한 시간 변경: git-pin-check nanomsg/nng v1.7.3 --timeout 60
+추가 서브모듈 호스트 허용: --allow-host git.example.org (여러 번 지정 가능)
+태그 대신 40자리 커밋 SHA 검사 (--commit):
+  git-pin-check richservo/comfyui-mova 75a3fe5426e968120c73df3a04a32249250e33b9 --commit
+마지막 예시는 실제 접근 불가 pin 보고가 있는 커밋이며 릴리스 태그가 아닙니다.
+근거: https://github.com/richservo/comfyui-mova/issues/1
+unavailable은 현재 익명 원격 조회로 가져오지 못했다는 뜻이며 삭제를 단정하지 않습니다.
+
+결과와 종료 코드
+0: 검사한 모든 pin을 가져올 수 있음 (서브모듈이 없는 경우도 포함).
+1: 하나 이상 unavailable이며, 판정하지 못한 항목은 없음.
+2: 원격 접근 문제·시간 초과·잘못된 대상 등으로 검사가 불완전함.
+   이미 확인된 unavailable이 함께 있어도 2를 반환할 수 있습니다.
+
+접근 범위와 업데이트
+인증정보 없는 공개 HTTPS만 지원하고 사용자 Git 설정은 사용하지 않습니다.
+서브모듈은 기본적으로 입력한 저장소와 같은 호스트 및 github.com, gitlab.com,
+bitbucket.org, codeberg.org를 허용합니다. 다른 공개 DNS 호스트는 --allow-host로 추가합니다.
+새 버전은 GitHub Releases에서 내려받아 체크섬을 다시 검증한 후 같은 경로에 재설치합니다.
